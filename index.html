@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Valoranest App</title>
+<meta name="claude:search" content="Valoranest App, aplicación móvil de valoración preanestésica para adultos en cirugía no cardiaca. Cuestionario paso a paso que calcula escalas de riesgo perioperatorio (DASI, FRAIL, RCRI, ARISCAT, Caprini, Apfel y otras), dosis de medicamentos de anestesia con dilución y volumen, guarda un registro de casos y descarga PDF, Excel y una infografía para el paciente. Encabezado amarillo de etiqueta de jeringa. Calculadora de anestesia.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15161a);--ink:light-dark(#15161a,#f4f4f1);--mut:light-dark(#5a5d66,#a9acb5);--line:light-dark(#d9dade,#393b44);--soft:light-dark(#f3f3f1,#212329);--yel:#ffe100;--blue:light-dark(#0b57a4,#8cc3f3);--bad:light-dark(#b3180c,#ff8c7e);--mid:light-dark(#8a5200,#ffc35c);--ok:light-dark(#1f6b2c,#8fd69b);--onsel:light-dark(#fff,#15161a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0}
+header{background:var(--yel);color:#15161a;padding:14px 16px 0;position:relative}
+.wrap{max-width:760px;margin:auto}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:25px}header button{background:none;border:0;color:#15161a;font:600 15px Barlow,sans-serif;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#syr{display:block;width:100%;height:64px;margin-top:2px}
+#liq{transition:width .35s}@media(prefers-reduced-motion:reduce){#liq,#plu{transition:none}}
+#plu{transition:transform .35s}
+main{padding:22px 16px 28px}footer{padding:0 16px 104px;text-align:center;font-size:15px;color:var(--mut)}
+h2{font-size:34px}h2+p{margin:6px 0 0;color:var(--mut)}
+.q{margin-top:22px;border:0;padding:0}.q>label,.q>legend{display:block;font-weight:600;padding:0;margin-bottom:7px}.q small{display:block;color:var(--mut);font-size:15px;font-weight:400}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.inp{display:flex;align-items:center;border:2px solid var(--line);border-radius:8px;background:var(--bg)}.inp:focus-within{border-color:var(--blue)}
+input,select{font:500 18px Barlow,sans-serif;color:var(--ink);background:transparent;border:0;min-height:50px;width:100%;padding:0 12px;outline:0}
+select option{background:var(--bg);color:var(--ink)}.inp span{padding-right:12px;color:var(--mut);white-space:nowrap;font-size:15px}
+.opts{display:grid;gap:8px}.opts.row{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+.opts button{font:500 17px/1.3 Barlow,sans-serif;color:var(--ink);background:var(--soft);border:2px solid transparent;border-radius:8px;min-height:50px;padding:9px 13px;text-align:left;cursor:pointer}
+.opts.row button{text-align:center}.opts button[aria-pressed=true]{background:var(--ink);color:var(--onsel)}
+.opts.nd{margin-top:8px}.opts.nd button{text-align:center;min-height:44px;font-size:16px;padding:6px 10px}.opts.chips{display:flex;flex-wrap:wrap}
+.yn{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);margin:0}.yn .opts{grid-template-columns:1fr 1fr}.yn .opts button{text-align:center;padding:4px;min-height:44px}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.err{color:var(--bad);font-size:15px;font-weight:600;margin:6px 0 0}
+#nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px}
+#nav .wrap{display:flex;gap:10px}
+.btn{font:600 18px Barlow,sans-serif;min-height:52px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:0 20px;cursor:pointer}.btn.p{flex:1;background:var(--ink);color:var(--onsel)}
+.tabs{display:flex;gap:4px;position:sticky;top:0;background:var(--bg);z-index:2;margin:18px -16px 0;padding:8px 16px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;font:600 17px Barlow,sans-serif;min-height:46px;border:0;border-radius:8px;background:none;color:var(--mut);cursor:pointer}.tabs button[aria-pressed=true]{background:var(--yel);color:#15161a}
+.sec{margin-top:28px}.sec>h3{font-size:23px;margin-bottom:4px}
+.esc{padding:14px 0;border-bottom:1px solid var(--line)}.esc .h{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+.esc .h b{font-weight:600}.esc .num{font-size:23px;text-align:right;flex:none;max-width:48%}.esc p{margin:3px 0 0}.esc ul{margin:7px 0 0;padding-left:20px}.esc small,.ref{color:var(--mut);font-size:14px}
+.r0{color:var(--ok)}.r1{color:var(--mid)}.r2{color:var(--bad)}.rn{color:var(--mut)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px 16px;margin-top:12px}.facts div{font-size:15px;color:var(--mut)}.facts b{display:block;font:700 23px/1.15 "Barlow Semi Condensed",sans-serif;color:var(--ink)}
+.top3{list-style:none;padding:0;margin:8px 0 0}.top3 li{padding:10px 0;border-bottom:1px solid var(--line)}
+.note{background:var(--soft);border-radius:8px;padding:12px 14px;margin-top:18px;font-size:16px}
+.lab{border:1.5px solid var(--line);border-radius:8px;margin-top:12px;overflow:hidden}
+.lab .t{color:#15161a;padding:7px 13px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}.lab .t b{font:700 21px/1.2 "Barlow Semi Condensed",sans-serif}.lab .b{padding:4px 13px 12px}
+.use{padding:9px 0;border-bottom:1px solid var(--line)}.use .l{font-size:15px;color:var(--mut)}.use .v{display:flex;flex-wrap:wrap;gap:0 18px;font:700 21px/1.25 "Barlow Semi Condensed",sans-serif}.use .v span:last-child:not(:first-child){color:var(--blue)}
+.dil{margin-top:9px;font-size:15.5px}.dil label{display:flex;align-items:center;gap:8px;margin-top:5px;color:var(--mut)}.dil input{width:92px;min-height:44px;border:1.5px solid var(--line);border-radius:6px;font-size:16px;padding:0 8px;color:var(--ink)}
+.x{color:var(--bad);font-weight:600;margin:8px 0 0}.w{color:var(--mid);font-weight:600;margin:8px 0 0}.mu{color:var(--mut);margin:8px 0 0;font-size:15px}
+.ac{display:flex;gap:12px;flex:none}.gc{margin:14px 0 0}.acc{display:flex;gap:8px;margin-top:10px}.acc .btn{min-height:44px;font-size:16px;padding:0 14px}.btn:disabled{opacity:.55;cursor:default}#hojas canvas{display:block;width:100%;height:auto;margin-top:18px;border:1px solid var(--line)}[hidden]{display:none!important}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><h1>Valoranest App</h1><div class="ac"><button id="verreg" type="button">Registro</button><button id="reset" type="button">Nuevo</button></div></div>
+<svg id="syr" viewBox="0 0 360 64" role="img" aria-label="Avance del cuestionario">
+<path d="M0 32h22" stroke="#15161a" stroke-width="2"/><path d="M22 25h12v14H22z" fill="#15161a"/>
+<rect x="34" y="12" width="230" height="40" rx="4" fill="#fff" stroke="#15161a" stroke-width="2.5"/>
+<rect id="liq" x="36" y="14" width="0" height="36" fill="#7db8e8"/>
+<g id="plu"><rect x="36" y="14" width="9" height="36" fill="#15161a"/><path d="M45 28h72v8H45z" fill="#15161a"/><path d="M114 15h7v34h-7z" fill="#15161a"/></g>
+<path d="M262 6h6v52h-6z" fill="#15161a"/><g id="tic" stroke="#15161a" stroke-width="1.5"></g></svg>
+</div></header>
+<main class="wrap" id="m"></main>
+<footer>Diseñado por <b>LOMO soluciones en anestesia</b></footer>
+<div id="nav"><div class="wrap"><button class="btn" id="prev" type="button">Atrás</button><button class="btn p" id="next" type="button">Siguiente</button></div></div>
+<script src="calc.js"></script><script src="drugs.js"></script><script src="pdf.js"></script><script src="excel.js"></script><script src="paciente.js"></script><script src="app.js"></script>
+</body></html>
