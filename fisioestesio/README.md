@@ -11,7 +11,9 @@ matemáticos simplificados: reproducen tendencias, no valores de un paciente con
 - `app.js`: registro de temas, navegación por `#tema-subtema` y utilidades (sliders, animación, escalas).
 - `motor.js`: motor cardiovascular (ventrículo de elastancia variable + Windkessel de 3 elementos).
 - `temas/cardiaca.js`: tema de fisiología cardiaca (ciclo, bucle PV, retorno venoso, O₂ miocárdico).
-- `temas/electro.js`, `temas/calcio.js`, `temas/derecho.js`: subtemas añadidos con `FE.subtema('cardiaca', {...})`.
+- `temas/electro.js`, `temas/calcio.js`, `temas/derecho.js`, `temas/coronaria.js`,
+  `temas/autonomico.js`, `temas/valvulas.js`: subtemas añadidos con
+  `FE.subtema('cardiaca', {...}, posicion)`. El tercer argumento fija el orden en el índice.
 
 Cada subtema abre con un panel de fórmulas (`FE.panelFormulas`) cuyos valores se
 recalculan en vivo con las palancas y los escenarios de ese subtema.
@@ -41,5 +43,10 @@ su `<script>` en `index.html` antes de `FE.iniciar()`.
 ## Temas
 
 - **Cardiaca**: ciclo cardiaco (Wiggers animado), bucle presión-volumen, retorno venoso (Guyton),
-  balance de O₂ miocárdico, potencial de acción y conducción, acoplamiento excitación-contracción
-  (calcio), ventrículo derecho e interacción cardiopulmonar.
+  valvulopatías sobre el bucle, retorno venoso (Guyton), barorreflejo y control autonómico,
+  balance de O₂ miocárdico, circulación coronaria, potencial de acción y conducción,
+  acoplamiento excitación-contracción (calcio) y ventrículo derecho e interacción cardiopulmonar.
+
+Los subtemas de coronaria y valvulopatías traen su propio modelo hemodinámico; el de
+barorreflejo es una simulación en lazo cerrado que corre en tiempo real con eventos
+(hemorragia, inducción, laringoscopia, Valsalva).
