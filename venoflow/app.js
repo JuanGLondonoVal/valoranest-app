@@ -14,7 +14,7 @@
   }
   function arrancar(d = {}) {
     for (const [i, v] of Object.entries(d.campos || {})) { const e = $(i); if (e) e.type === 'checkbox' ? e.checked = v : e.value = v; }
-    if (d.F) Object.assign(F, d.F); if (d.P) P = d.P; if (d.E) E = d.E; if (d.S) S = d.S; if (d.R) R = d.R; if (d.sol) sol = d.sol;
+    if (d.F) Object.assign(F, d.F); ponLinea(F.linea, F.largo); if (d.P) P = { ...P, ...d.P }; if (d.E) E = d.E; if (d.S) S = d.S; if (d.R) R = d.R; if (d.sol) sol = d.sol;
     montarFlujo(); montarPuncion(); montarFisio(); pintarCasos();
     $('xLista').onclick = e => { const b = e.target.closest('button'); if (b) { R[b.dataset.i] = +b.dataset.k; pintarCasos(); } };
     $('xRei').onclick = () => { R = CASOS.map(() => null); pintarCasos(); scrollTo(0, 0); };

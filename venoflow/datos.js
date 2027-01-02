@@ -1,17 +1,21 @@
 // Datos de Venoflow. Cada flujo lleva sus condiciones de medición y su fuente.
 // luces: Q ml/min medido, cm = presión de medición en cmH2O, mu = viscosidad relativa del líquido de prueba,
 // d = diámetro interno equivalente aproximado (mm), L = longitud (mm).
-const y = (id, n, color, od, L, d, Q, rango, uso, src) => ({
-  id, n, fam: 'yelco', color, od, L, vena: od > 1.5 ? 6 : 4.5, luces: [{ n: 'Única', Q, cm: 100, mu: 1, d, L }],
-  dato: `${Q} ml/min`, rango, uso, src, cond: 'Gravedad, agua o cristaloide, sin equipo que limite'
-});
-const DEV = [
-  y('g24', 'Yelco 24G', '#f2c500', .7, 19, .5, 22, '20 a 22 según la fuente', 'Neonatos, lactantes y venas muy frágiles. No sirve para reanimar.', 'Introcan Safety, 510(k) y catálogo'),
-  y('g22', 'Yelco 22G', '#1b6fc2', .9, 25, .65, 35, '35 a 37 según la fuente', 'Niños y adultos con venas pequeñas. Líquidos de mantenimiento y medicamentos.', 'Catálogo Introcan Safety 3'),
-  y('g20', 'Yelco 20G', '#ef6fa5', 1.1, 25, .82, 65, '60 a 65 según la fuente', 'Cirugía de bajo sangrado, medicamentos y la mayoría de adultos estables.', 'Catálogo Introcan Safety 3'),
-  y('g18', 'Yelco 18G', '#1f9d55', 1.3, 32, 1, 105, '90 a 105 según la fuente', 'Cirugía con posible transfusión. Equilibrio entre flujo y facilidad.', 'Introcan Safety, 510(k)'),
-  y('g16', 'Yelco 16G', '#8b9096', 1.7, 50, 1.3, 185, '180 a 185 según la fuente', 'Cirugía mayor y trauma. Transfusión rápida.', 'Catálogo Introcan Safety 3'),
-  y('g14', 'Yelco 14G', '#f07d1a', 2.1, 45, 1.65, 240, '240 a 325 según la fuente', 'Choque hemorrágico. Corto y ancho: supera a muchos catéteres centrales.', 'Lippincott Nursing Pocket Card 2025'),
+// Yelcos B. Braun: [calibre, largo en mm, ml/min por gravedad]. El primero de cada calibre es el que se muestra al abrir.
+const LINEAS = {
+  intro: { n: 'Introcan Safety', src: 'Catálogos B. Braun Introcan Safety', t: [[24, 19, 22], [22, 25, 35], [20, 32, 60], [20, 25, 65], [18, 32, 105], [18, 45, 100], [16, 50, 210], [16, 32, 215], [14, 50, 345]] },
+  intro3: { n: 'Introcan Safety 3', src: 'B. Braun Introcan Safety 3, FDA 510(k) K213085', t: [[24, 19, 22], [22, 25, 35], [20, 32, 60], [20, 25, 65], [20, 50, 55], [18, 32, 105], [18, 45, 100], [16, 50, 185], [14, 50, 310]] },
+  vaso: { n: 'Vasofix Safety', src: 'Catálogos B. Braun Vasofix Safety', t: [[24, 19, 22], [22, 25, 36], [20, 33, 61], [18, 33, 103], [18, 45, 96], [17, 45, 128], [16, 50, 196], [14, 50, 343]] }
+};
+const y = (G, color, od, d, uso) => ({ id: 'g' + G, G, n: `Yelco ${G}G`, fam: 'yelco', color, od, d, vena: od > 1.4 ? 6 : 4.5, cond: 'Gravedad, prueba del fabricante con el catéter solo', uso });
+const TODOS = [
+  y(24, '#f2c500', .7, .5, 'Neonatos, lactantes y venas muy frágiles. No sirve para reanimar.'),
+  y(22, '#1b6fc2', .9, .65, 'Niños y adultos con venas pequeñas. Líquidos de mantenimiento y medicamentos.'),
+  y(20, '#ef6fa5', 1.1, .82, 'Cirugía de bajo sangrado, medicamentos y la mayoría de adultos estables.'),
+  y(18, '#1f9d55', 1.3, 1, 'Cirugía con posible transfusión. Equilibrio entre flujo y facilidad.'),
+  y(17, '#d9dcdf', 1.5, 1.15, 'Calibre intermedio entre 18G y 16G. De estas tres líneas, solo aparece en Vasofix.'),
+  y(16, '#8b9096', 1.7, 1.3, 'Cirugía mayor y trauma. Transfusión rápida.'),
+  y(14, '#f07d1a', 2.2, 1.75, 'Choque hemorrágico. Corto y ancho: supera a muchos catéteres centrales.'),
   { id: 'cvc', n: 'Catéter venoso central 7 Fr, 3 luces', corto: 'CVC 7 Fr 3 luces', fam: 'cvc', color: '#3d62c9', od: 2.33, L: 200, vena: 15,
     luces: [{ n: 'Distal 16G', Q: 38, cm: 100, mu: 1, d: 1.05, L: 200 }, { n: 'Medial 18G', Q: 15, cm: 100, mu: 1, d: .8, L: 200 }, { n: 'Proximal 18G', Q: 17, cm: 100, mu: 1, d: .8, L: 200 }],
     dato: '38, 15 y 17 ml/min', rango: 'Luz distal 2283, medial 913 y proximal 996 ml/h', cond: 'Gravedad, agua desionizada a 100 cm',
@@ -23,14 +27,24 @@ const DEV = [
     luces: [{ n: 'Única', Q: 572, cm: 100, mu: 1, d: 2.6, L: 64 }], dato: '572 ml/min', rango: 'Hasta 1200 ml/min como máximo descrito', cond: 'Dato del fabricante. La revisión no detalla la presión usada',
     uso: 'Hemorragia masiva cuando hay una buena vena en el antebrazo o el pliegue.', src: 'Scorer y cols., BJA Open 2025' },
   { id: 'mac', n: 'Introductor central 9 Fr (MAC)', corto: 'Introductor 9 Fr', fam: 'intro', color: '#5a4bb5', od: 3.8, L: 115, vena: 15, est: true,
-    luces: [{ n: 'Distal 9 Fr', Q: 338, cm: 100, mu: 1, d: 2.6, L: 115 }], dato: '≈ 340 ml/min', rango: 'Llegó a 1000 ml/min, el tope del infusor rápido', cond: 'Estimado a 100 cm desde la conductancia medida con sangre (4.6 ml/min/mmHg)',
+    luces: [{ n: 'Distal 9 Fr', Q: 1000, cm: 295, mu: 3, d: 2.6, L: 115 }], dato: '≈ 600 ml/min', rango: 'Llegó a 1000 ml/min, el tope del infusor rápido', cond: 'Estimado para cristaloide a 100 cm, desde la conductancia medida con glóbulos rojos y plasma (4.6 ml/min/mmHg)',
     uso: 'Reanimación masiva por vía central y paso de catéter de arteria pulmonar.', src: 'Milne y cols., Transfusion 2021' },
   { id: 'hd', n: 'Catéter de alto flujo (hemodiálisis) 12 Fr', corto: 'Alto flujo 12 Fr', fam: 'hd', color: '#0f8f8a', od: 4, L: 160, vena: 15,  est: true,
     luces: [{ n: 'Venosa', Q: 220, cm: 136, mu: 3, d: 1.8, L: 160 }, { n: 'Arterial', Q: 220, cm: 136, mu: 3, d: 1.8, L: 160 }],
     dato: '220 a 370 ml/min con bomba', rango: '220 con 100 mmHg y 370 con 200 mmHg. Otras marcas informan hasta 400', cond: 'Bomba de diálisis y líquido similar a la sangre. Por gravedad, aquí se estima',
     uso: 'Hemodiálisis, terapia de reemplazo renal continua y aféresis. Puede servir para reanimar si ya está colocado.', src: 'Teleflex, catéteres agudos de hemodiálisis' }
 ];
-DEV.forEach(d => d.corto ??= d.n);
+TODOS.forEach(d => d.corto ??= d.n);
+let DEV = [];
+// Aplica la línea de yelcos elegida y el largo elegido por calibre
+const largos = (linea, G) => LINEAS[linea].t.filter(f => f[0] === G);
+function ponLinea(linea, largo) {
+  DEV = TODOS.filter(d => !d.G || largos(linea, d.G).length);
+  for (const d of DEV) if (d.G) {
+    const op = largos(linea, d.G), [, L, Q] = op.find(f => f[1] === largo[d.G]) || op[0];
+    Object.assign(d, { L, dato: `${Q} ml/min`, rango: op.map(f => `${f[2]} ml/min con ${f[1]} mm`).join(', '), src: LINEAS[linea].src, luces: [{ n: 'Única', Q, cm: 100, mu: 1, d: d.d, L }] });
+  }
+}
 const LIQ = [['Cristaloide', 1], ['Cristaloide a 37 °C', .7], ['Plasma', 1.7], ['Sangre total', 4], ['Glóbulos rojos', 6]];
 
 const VENAS = [
@@ -94,7 +108,7 @@ const SOL = [
 ];
 
 const CASOS = [
-  { q: 'Trauma abdominal, presión 70/40 y una buena vena en cada pliegue del codo. Vas a iniciar transfusión masiva. ¿Qué acceso colocas primero?', o: ['Dos yelcos 14G o 16G cortos', 'Un catéter central de 3 luces', 'Un yelco 20G en la mano'], r: 0, e: 'Un 14G da unos 240 ml/min. La luz más ancha del catéter central de 3 luces da unos 38.' },
+  { q: 'Trauma abdominal, presión 70/40 y una buena vena en cada pliegue del codo. Vas a iniciar transfusión masiva. ¿Qué acceso colocas primero?', o: ['Dos yelcos 14G o 16G cortos', 'Un catéter central de 3 luces', 'Un yelco 20G en la mano'], r: 0, e: 'Un 14G de B. Braun da entre 310 y 345 ml/min según la línea. La luz más ancha del catéter central de 3 luces da unos 38.' },
   { q: 'Ya tiene un yelco 18G funcionando, pero el sangrado supera lo que pasas. ¿Cómo ganas más flujo sin otra punción?', o: ['Subir la bolsa 20 cm', 'Cambiarlo por un introductor RIC con guía, si la vena lo permite', 'Agregar una extensión con llave de tres vías'], r: 1, e: 'El RIC aprovecha la misma vena. Subir la bolsa 20 cm aporta poco y la extensión resta flujo.' },
   { q: 'Choque séptico que necesita norepinefrina por varios días, además de antibióticos y nutrición parenteral. ¿Qué acceso le sirve mejor?', o: ['Catéter venoso central de varias luces', 'Introductor de 9 Fr', 'Yelco 24G'], r: 0, e: 'Aquí importan la vena central y las luces separadas, no el flujo máximo.' },
   { q: 'Un paciente en cuidado intensivo requiere terapia de reemplazo renal continua. ¿Qué catéter necesita?', o: ['Catéter central de 3 luces', 'Catéter de alto flujo de 12 Fr', 'Yelco 14G'], r: 1, e: 'La bomba debe extraer y devolver cientos de mililitros por minuto al tiempo, por dos luces amplias.' },

@@ -1,5 +1,5 @@
 // ---------- Punción periférica ----------
-const nuevoP = (v = 'facil', y = 'g20') => ({ v, y, torn: false, asep: false, trac: false, ang: 25, x: 14, z: 0, flash: false, trans: false, angIn: null, sucia: false, sinTorn: false, rodo: false, can: false, tornFuera: false, aguja: true, fin: false, bajo: false, msg: 'Coloca el torniquete y limpia la piel antes de puncionar.', mal: false });
+const nuevoP = (v = 'facil', y = 'g20', L = byId(y).L) => ({ v, y, L, torn: false, asep: false, trac: false, ang: 25, x: 14, z: 0, flash: false, trans: false, angIn: null, sucia: false, sinTorn: false, rodo: false, can: false, tornFuera: false, aguja: true, fin: false, bajo: false, msg: 'Coloca el torniquete y limpia la piel antes de puncionar.', mal: false });
 let P = nuevoP();
 const venaP = () => { const v = VENAS.find(x => x.id === P.v), r = v.r * (P.torn || P.tornFuera || P.can ? 1.3 : 1); return { ...v, r, c: v.c + (v.roll && !P.trac && P.z > v.c - v.r * 1.3 - .6 && !P.can ? 2.6 : 0) }; };
 const enLuz = (z, v) => z > v.c - v.r && z < v.c + v.r;
@@ -29,7 +29,7 @@ function canularP() {
   P.bajo = P.ang < P.angIn; P.can = true; P.cDir = P.ang; diceP('Cánula dentro de la vena. Suelta el torniquete, comprime por encima de la punta y retira la aguja.');
 }
 function dentroP() { // porcentaje de la cánula dentro de la vena
-  const v = venaP(), L = byId(P.y).L; return clamp(1 - (v.c - v.r) / Math.sin((P.cDir ?? P.ang) * Math.PI / 180) / L, 0, 1);
+  const v = venaP(), L = P.L; return clamp(1 - (v.c - v.r) / Math.sin((P.cDir ?? P.ang) * Math.PI / 180) / L, 0, 1);
 }
 function agujaP() {
   if (!P.can) return diceP('Todavía no has deslizado la cánula. Si retiras la aguja, pierdes el acceso.', true);
@@ -46,7 +46,7 @@ function revisionP() {
 function pintarP() {
   const v = VENAS.find(x => x.id === P.v);
   $('pVena').innerHTML = VENAS.map(x => `<button class="chip" data-v="${x.id}" aria-pressed="${x.id === P.v}">${x.n}</button>`).join('');
-  $('pYel').innerHTML = DEV.filter(d => d.fam === 'yelco').map(d => `<button class="chip" data-d="${d.id}" aria-pressed="${d.id === P.y}" style="--c:${d.color}"><i></i>${d.n.slice(6)}, ${d.L} mm</button>`).join('');
+  $('pYel').innerHTML = LINEAS[F.linea].t.map(([G, L]) => `<button class="chip" data-d="g${G}" data-m="${L}" aria-pressed="${'g' + G === P.y && L === P.L}" style="--c:${byId('g' + G).color}"><i></i>${G}G, ${L} mm</button>`).join('');
   $('pTxt').textContent = v.txt; $('pAng').value = P.ang; $('pAngO').textContent = P.ang + '°'; $('pAng').disabled = P.can;
   for (const [id, on] of [['pTorn', P.torn], ['pAsep', P.asep], ['pTrac', P.trac]]) $(id).setAttribute('aria-pressed', on);
   $('pTorn').textContent = P.torn ? 'Soltar torniquete' : 'Poner torniquete';
@@ -71,7 +71,7 @@ function dibujarP(g, w, h, t) {
   if (P.trac) { g.strokeStyle = '#a3412e'; g.lineWidth = 3; const a = X(6); g.beginPath(); g.moveTo(a, Y - 12); g.lineTo(a - X(4), Y - 12); g.lineTo(a - X(4) + 7, Y - 18); g.moveTo(a - X(4), Y - 12); g.lineTo(a - X(4) + 7, Y - 6); g.stroke(); }
   let eje, ang = Math.atan2(d[1], d[0]);
   if (P.can) {
-    const back = (P.z - v.c + v.r * .2) / d[1], e = [P.x - d[0] * back, v.c - v.r * .2], sale = e[1] / d[1] + 3, L = Math.max(4, dev.L - e[1] / d[1]);
+    const back = (P.z - v.c + v.r * .2) / d[1], e = [P.x - d[0] * back, v.c - v.r * .2], sale = e[1] / d[1] + 3, L = Math.max(4, P.L - e[1] / d[1]);
     eje = [X(e[0] - d[0] * sale), Z(e[1] - d[1] * sale)];
     trazo(g, [eje, [X(e[0]), Z(e[1])], [Math.min(w - 8, X(e[0] + L)), Z(e[1])]], od, '#f4f8f9');
   } else {
@@ -170,14 +170,14 @@ function sitio(k) {
 function montarPuncion() {
   escena('pCv', w => clamp(w * .58, 270, 460), dibujarP); escena('eCv', w => clamp(w * .78, 290, 480), dibujarE); escena('sCv', w => clamp(w * .55, 270, 420), dibujarS);
   const act = f => () => { f(); pintarP(); };
-  $('pVena').onclick = e => { const b = e.target.closest('button'); if (b) { P = nuevoP(b.dataset.v, P.y); pintarP(); } };
-  $('pYel').onclick = e => { const b = e.target.closest('button'); if (b) { P = nuevoP(P.v, b.dataset.d); pintarP(); } };
+  $('pVena').onclick = e => { const b = e.target.closest('button'); if (b) { P = nuevoP(b.dataset.v, P.y, P.L); pintarP(); } };
+  $('pYel').onclick = e => { const b = e.target.closest('button'); if (b) { P = nuevoP(P.v, b.dataset.d, +b.dataset.m); pintarP(); } };
   $('pTorn').onclick = act(() => { P.torn = !P.torn; if (P.can && !P.torn) P.tornFuera = true; diceP(P.torn ? 'La vena se llena y se distiende.' : P.can ? 'Torniquete suelto. Ahora comprime y retira la aguja.' : 'Torniquete suelto. La vena pierde calibre.'); });
   $('pAsep').onclick = act(() => { P.asep = true; diceP('Clorhexidina aplicada. Déjala secar y no vuelvas a palpar el sitio.'); });
   $('pTrac').onclick = act(() => { P.trac = !P.trac; P.rodo = false; diceP(P.trac ? 'Piel tensa: la vena queda fija.' : 'Soltaste la tracción.'); });
   $('pAng').oninput = act(() => { P.ang = +$('pAng').value; if (P.z > 0 && enLuz(P.z, venaP())) diceP('Cambiaste el ángulo con la punta en la luz. Avanza 1 o 2 mm para meter la cánula.'); });
   $('pMas').onclick = act(() => moverP(1)); $('pMenos').onclick = act(() => moverP(-1));
-  $('pCan').onclick = act(canularP); $('pAgu').onclick = act(agujaP); $('pRei').onclick = act(() => { P = nuevoP(P.v, P.y); });
+  $('pCan').onclick = act(canularP); $('pAgu').onclick = act(agujaP); $('pRei').onclick = act(() => { P = nuevoP(P.v, P.y, P.L); });
   $('eCv').onclick = e => {
     if (E.id) return; const r = $('eCv').getBoundingClientRect(), esc = Math.min(r.width / 4.4, r.height / 3.7), x = (e.clientX - r.left - r.width / 2) / esc, z = (e.clientY - r.top - 14) / esc; elegir(x, z);
   };
