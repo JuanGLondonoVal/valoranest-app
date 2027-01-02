@@ -7,20 +7,11 @@ function crearVena(id, alto, get) {
     if (k !== clave) { clave = k; gotas = []; deuda = qs.map(() => .9); total = 0; }
     const piel = h * .4, vh = h * .36, vy = h * .76, esc = vh / dev.vena;
     // tejido
-    g.fillStyle = '#56101f'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#f0b49a'; g.fillRect(0, piel, w, 16);
-    g.fillStyle = '#d98d76'; g.fillRect(0, piel + 12, w, 6);
-    g.fillStyle = '#f7cf93'; g.fillRect(0, piel + 18, w, h);
-    g.fillStyle = '#efbb76';
-    for (let i = 0; i < 46; i++) { g.beginPath(); g.arc(azar(i) * w, piel + 24 + azar(i + 90) * (h - piel), 7 + azar(i + 7) * 9, 0, 7); g.fill(); }
-    // vena
-    const lg = g.createLinearGradient(0, vy - vh / 2, 0, vy + vh / 2);
-    lg.addColorStop(0, '#6d1030'); lg.addColorStop(.45, '#9c1f42'); lg.addColorStop(1, '#5c0c28');
-    g.fillStyle = '#c96a84'; g.fillRect(0, vy - vh / 2 - 7, w, vh + 14);
-    g.fillStyle = lg; g.fillRect(0, vy - vh / 2, w, vh);
-    for (let i = 0; i < 34; i++) {
+    const cielo = g.createLinearGradient(0, 0, 0, piel); cielo.addColorStop(0, '#123c49'); cielo.addColorStop(1, '#2f7c8c'); g.fillStyle = cielo; g.fillRect(0, 0, w, piel);
+    tejido(g, w, h, piel); venaAbierta(g, w, vy, vh);
+    for (let i = 0; i < 46; i++) {
       const fy = azar(i + 3) * 1.7 - .85, x = ((azar(i) * w + t * 46 * (1.15 - fy * fy)) % (w + 30)) - 15;
-      celula(g, x, vy + fy * vh / 2, 6, i + t * .6);
+      celula(g, x, vy + fy * vh / 2, 7 + azar(i + 60) * 4, i + t * .9);
     }
     // trayecto del catéter
     const od = Math.max(4, dev.od * esc), hx = w * .15, hy = piel - 46;
@@ -28,8 +19,7 @@ function crearVena(id, alto, get) {
     const camino = [];
     const P = [[hx, hy], [hx + w * .13, vy - 4], [hx + w * .16, vy], [tip, vy]];
     for (let i = 0; i <= 40; i++) { const u = i / 40, v = 1 - u; camino.push([0, 1].map(j => v ** 3 * P[0][j] + 3 * v * v * u * P[1][j] + 3 * v * u * u * P[2][j] + u ** 3 * P[3][j])); }
-    trazo(g, camino.map(p => [p[0], p[1] + 3]), od, 'rgba(50,0,15,.35)');
-    trazo(g, camino, od, dev.fam === 'yelco' ? '#f4f8f9' : dev.color);
+    cilindro(g, camino, od, dev.fam === 'yelco' ? '#eef3f5' : dev.fam === 'cvc' ? '#eef2f5' : dev.color, true, true);
     const n = dev.luces.length, aw = od * .8 / n;
     const desv = i => (i - (n - 1) / 2) * od * .8 / n;
     const fin = i => dev.fam === 'cvc' ? [1, .9, .8][i] : dev.fam === 'hd' ? [1, .86][i] : 1;
@@ -40,7 +30,7 @@ function crearVena(id, alto, get) {
     };
     dev.luces.forEach((l, i) => {
       const pts = []; for (let u = 0; u <= fin(i) + .001; u += .025) pts.push(punto(u, i));
-      trazo(g, pts, Math.max(2, aw * .8), qs[i] > 0 ? '#a9e6f5' : '#d5dadd');
+      trazo(g, pts, Math.max(2, aw * .8), qs[i] > 0 ? 'rgba(120,214,238,.78)' : 'rgba(150,160,168,.6)');
       if (fin(i) < 1 || i) { const e = punto(fin(i), i); g.fillStyle = '#06222a'; g.beginPath(); g.ellipse(e[0], e[1], 5, Math.max(1.5, aw * .35), 0, 0, 7); g.fill(); }
     });
     // conector y bolsa
@@ -48,33 +38,33 @@ function crearVena(id, alto, get) {
       const bw = Math.min(78, w * .17), bh = piel * .52, bx = w * .78, by = mix(piel * .36, 6, clamp((cm - 30) / 120, 0, 1));
       g.strokeStyle = '#cfeaf2'; g.lineWidth = 5; g.beginPath(); g.moveTo(bx + bw / 2, by + bh);
       g.bezierCurveTo(bx + bw / 2, piel - 2, w * .4, piel - 10, hx + 4, hy - 22); g.stroke();
-      g.fillStyle = '#e8f7fb'; g.beginPath(); g.roundRect(bx, by, bw, bh, 9); g.fill();
-      const niv = 1 - (total % 1000) / 1000;
-      g.fillStyle = '#49c3de'; g.beginPath(); g.roundRect(bx + 4, by + 4 + (bh - 8) * (1 - niv), bw - 8, (bh - 8) * niv, 6); g.fill();
+      g.fillStyle = '#9fb3ba'; g.fillRect(bx + bw / 2 - 2, 0, 4, by + 4);
+      const niv = 1 - (total % 1000) / 1000, lb = g.createLinearGradient(bx, 0, bx + bw, 0); lb.addColorStop(0, 'rgba(190,225,235,.95)'); lb.addColorStop(.3, 'rgba(250,255,255,.95)'); lb.addColorStop(1, 'rgba(150,195,210,.95)');
+      g.fillStyle = lb; g.beginPath(); g.roundRect(bx, by, bw, bh, 10); g.fill();
+      const ll = g.createLinearGradient(bx, 0, bx + bw, 0); ll.addColorStop(0, 'rgba(70,175,205,.85)'); ll.addColorStop(.3, 'rgba(170,230,245,.85)'); ll.addColorStop(1, 'rgba(50,150,185,.9)'); g.fillStyle = ll; g.beginPath(); g.roundRect(bx + 4, by + 4 + (bh - 8) * (1 - niv), bw - 8, (bh - 8) * niv, 7); g.fill();
+      g.strokeStyle = 'rgba(20,70,90,.55)'; g.lineWidth = 1.5; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(bx + bw * .62, by + bh * i / 6); g.lineTo(bx + bw * .86, by + bh * i / 6); g.stroke(); }
+      pieza(g, bx + bw / 2 - 5, by + bh - 2, 10, 12, '#c9dde4', 3);
       if (presion > 0) { g.strokeStyle = '#1e2b5c'; g.lineWidth = 4 + presion / 50; g.strokeRect(bx - 3, by + bh * .3, bw + 6, bh * .42); etiqueta(g, presion + ' mmHg', bx - 10, by + bh * .58, '#fff', 'right'); }
       else etiqueta(g, cm + ' cm', bx - 8, by + bh * .58, '#fff', 'right');
     }
     g.save(); g.translate(hx, hy); g.rotate(1.08);
-    g.fillStyle = dev.color; g.beginPath(); g.roundRect(-26, -13, 40, 26, 5); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-24, -11, 36, 6);
-    g.fillStyle = dev.color; g.fillRect(-4, -20, 8, 40); g.restore();
+    conector(g, dev.color); g.restore();
     // gotas
     qs.forEach((q, i) => {
       total += q / 60 * dt; deuda[i] += q / 30 * dt;
       while (deuda[i] >= 1) { deuda[i]--; gotas.push({ i, u: -Math.random() * .03, y: (Math.random() - .5) * .7, x: 0 }); }
     });
     if (quieto && !gotas.length) qs.forEach((q, i) => { const m = Math.round(q / 30 * 1.6); for (let j = 0; j < m; j++) gotas.push({ i, u: j / m, y: (azar(j) - .5) * .7, x: 0 }); });
-    g.fillStyle = '#35d0f0';
-    const rg = clamp(aw * .42, 3.2, 6);
+    const rg = clamp(aw * .46, 3.6, 7.5);
     gotas = gotas.filter(p => {
       const q = qs[p.i], f = fin(p.i);
       if (p.u < f) { p.u += dt * (.35 + Math.sqrt(q) * .045); const e = punto(Math.min(p.u, f), p.i); p.px = e[0]; p.py = e[1]; }
       else { p.x += dt; p.px += dt * (50 + Math.sqrt(q) * 12 * Math.exp(-p.x * 1.5)); p.py += p.y * dt * vh * .8 * Math.exp(-p.x * .8); p.py = clamp(p.py, vy - vh * .46, vy + vh * .46); }
-      g.globalAlpha = clamp(1 - p.x * .28, 0, 1); g.beginPath(); g.arc(p.px, p.py, rg, 0, 7); g.fill(); g.globalAlpha = 1;
+      g.globalAlpha = clamp(1 - p.x * .28, 0, 1); g.drawImage(gotaImg, p.px - rg, p.py - rg, rg * 2, rg * 2); g.globalAlpha = 1;
       return p.px < w + 10 && p.x < 3.6;
     });
     if (gotas.length > 400) gotas.splice(0, gotas.length - 400);
-    etiqueta(g, 'Piel', w - 10, piel + 13, '#5a1a12', 'right', 13);
+    etiqueta(g, 'Piel', w - 10, piel - 7, '#fff', 'right', 13);
     etiqueta(g, dev.vena > 10 ? 'Vena central' : 'Vena periférica', w - 10, vy + vh / 2 - 10, '#ffd9e1', 'right');
   });
   s.total = () => total;
@@ -123,7 +113,7 @@ tics.push(dt => {
 });
 
 function pintarFlujo() {
-  const d = byId(F.dev), c = condiciones(), q = caudales(d, c, F.abiertas), Q = suma(q);
+  const d = byId(F.dev), c = condiciones(), q = caudales(d, c, F.abiertas), Q = suma(q); foto('fFoto', d);
   $('fVal').textContent = (d.est || !ref(c) ? '≈ ' : '') + redon(d, Q);
   $('fTiempo').textContent = Q > 0 ? tiempo(Q) : 'Sin flujo';
   $('fTipo').textContent = !ref(c) ? 'Estimado por el modelo con tus condiciones' : d.est ? 'Estimado a 100 cm de altura' : d.fam === 'intro' ? 'Dato del fabricante' : d.G ? 'Dato de B. Braun, ' + LINEAS[F.linea].n : 'Dato de B. Braun, Certofix Trio';
@@ -139,15 +129,17 @@ function pintarFlujo() {
   document.querySelectorAll('#fLiq button').forEach((b, i) => b.setAttribute('aria-pressed', LIQ[i][1] === c.mu));
   carrera = null; $('cIni').textContent = 'Iniciar carrera'; pintarCarrera(); repintar();
 }
+// La foto cambia de brazo a cuello según el catéter
+function foto(id, d) { const br = d.vena < 10; capas(id, br ? ['brazo', 'fijado', 'hub'] : ['cuello']); $(id).setAttribute('aria-label', br ? 'Antebrazo con el catéter fijado' : 'Cuello con campo quirúrgico y catéter central'); ponHub(id, d.G ? d.G : 20); }
 function pintarInicio() {
-  const d = byId(F.inicio); $('iDev').innerHTML = DEV.map(x => chip(x, x.id === F.inicio)).join('');
+  const d = byId(F.inicio); foto('iFoto', d); $('iDev').innerHTML = DEV.map(x => chip(x, x.id === F.inicio)).join('');
   const Q = suma(caudales(d, { cm: 100, mu: 1 }, abre(d)));
   $('iVal').textContent = (d.est ? '≈ ' : '') + redon(d, Q); $('iTxt').textContent = `${d.n}. Un litro en ${tiempo(Q)} por gravedad${d.fam === 'cvc' ? ', con las tres luces abiertas' : d.fam === 'hd' ? ', por una sola luz' : ''}.`;
   repintar();
 }
 function montarFlujo() {
-  crearVena('iCv', w => clamp(w * .5, 300, 470), () => { const d = byId(F.inicio); return { dev: d, qs: caudales(d, { cm: 100, mu: 1 }, abre(d)), cm: 100, presion: 0, bolsa: true }; });
-  const s = crearVena('fCv', w => clamp(w * .62, 320, 480), () => { const d = byId(F.dev), c = condiciones(); return { dev: d, qs: caudales(d, c, F.abiertas), cm: c.alt, presion: c.mm, bolsa: true }; });
+  crearVena('iCv', w => clamp(w * .46, 270, 420), () => { const d = byId(F.inicio); return { dev: d, qs: caudales(d, { cm: 100, mu: 1 }, abre(d)), cm: 100, presion: 0, bolsa: true }; });
+  const s = crearVena('fCv', w => clamp(w * .52, 280, 430), () => { const d = byId(F.dev), c = condiciones(); return { dev: d, qs: caudales(d, c, F.abiertas), cm: c.alt, presion: c.mm, bolsa: true }; });
   tics.push(() => { const v = fmt(s.total()) + ' ml'; if ($('fTot').textContent !== v) $('fTot').textContent = v; });
   $('iDev').onclick = e => { const b = e.target.closest('button'); if (b) { F.inicio = b.dataset.d; pintarInicio(); enfocar('iDev', b.dataset.d); } };
   $('fDev').onclick = e => { const b = e.target.closest('button'); if (b) { F.dev = b.dataset.d; F.abiertas = abre(byId(F.dev)); pintarFlujo(); enfocar('fDev', b.dataset.d); } };

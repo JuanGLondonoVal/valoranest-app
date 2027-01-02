@@ -115,3 +115,5 @@ const CASOS = [
   { q: 'Con un introductor de 9 Fr la transfusión va lenta. Tiene equipo estándar, extensión y conector sin aguja. ¿Cuál es el problema más probable?', o: ['El introductor es muy corto', 'El circuito limita el flujo, no el catéter', 'La sangre está tibia'], r: 1, e: 'Con catéteres grandes, el equipo pasa a ser la resistencia principal. Quita la extensión y el conector y usa un equipo de alto flujo.' },
   { q: 'Al puncionar la yugular aspiras sangre oscura, no pulsátil, con presión arterial de 60/30. ¿Puedes dilatar?', o: ['Sí, el color lo confirma', 'Sí, si la guía pasó fácil', 'No hasta confirmar la guía dentro de la vena'], r: 2, e: 'En choque, la sangre arterial puede verse oscura y sin pulso. Confirma la guía con ecógrafo antes de dilatar.' }
 ];
+// Posición del conector de color en cada foto (izquierda, arriba, ancho, alto en %)
+const HUB = {"mano1": [33.25, 42.0, 6.083, 15.6], "canula": [37.833, 42.0, 6.5, 10.6], "fijado": [39.0, 42.0, 5.333, 10.0]};
