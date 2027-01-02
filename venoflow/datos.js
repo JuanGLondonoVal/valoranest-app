@@ -18,7 +18,7 @@ const TODOS = [
   y(14, '#f07d1a', 2.2, 1.75, 'Choque hemorrágico. Corto y ancho: supera a muchos catéteres centrales.'),
   { id: 'cvc', n: 'Certofix Trio 7 Fr, 20 cm, 3 luces', corto: 'CVC 7 Fr 3 luces', fam: 'cvc', color: '#3d62c9', od: 2.33, L: 200, vena: 15,
     luces: [{ n: 'Distal 16G', Q: 46, cm: 100, mu: 1, d: 1.05, L: 200 }, { n: 'Medial 18G', Q: 22, cm: 100, mu: 1, d: .8, L: 200 }, { n: 'Proximal 18G', Q: 22, cm: 100, mu: 1, d: .8, L: 200 }],
-    dato: '46, 22 y 22 ml/min', rango: 'Luz distal 46, medial 22 y proximal 22 ml/min', cond: 'Gravedad, prueba del fabricante con el catéter solo',
+    dato: '46, 22 y 22 ml/min', rango: 'Distal, medial y proximal. Suman 90 con las tres abiertas', cond: 'Gravedad, prueba del fabricante con el catéter solo',
     uso: 'Vasopresores, soluciones irritantes, varias infusiones a la vez y presión venosa central. No es un acceso de reanimación.', src: 'Catálogo B. Braun, Certofix Trio V 720' },
   { id: 'ric7', n: 'Introductor periférico RIC 7 Fr', corto: 'RIC 7 Fr', fam: 'intro', color: '#b2367a', od: 2.3, L: 51, vena: 6,
     luces: [{ n: 'Única', Q: 500, cm: 100, mu: 1, d: 2.1, L: 51 }], dato: '500 ml/min', rango: 'Cifra máxima del fabricante', cond: 'Dato del fabricante. La revisión no detalla la presión usada',
