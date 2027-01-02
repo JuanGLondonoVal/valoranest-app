@@ -16,10 +16,10 @@ const TODOS = [
   y(17, '#d9dcdf', 1.5, 1.15, 'Calibre intermedio entre 18G y 16G. De estas tres líneas, solo aparece en Vasofix.'),
   y(16, '#8b9096', 1.7, 1.3, 'Cirugía mayor y trauma. Transfusión rápida.'),
   y(14, '#f07d1a', 2.2, 1.75, 'Choque hemorrágico. Corto y ancho: supera a muchos catéteres centrales.'),
-  { id: 'cvc', n: 'Catéter venoso central 7 Fr, 3 luces', corto: 'CVC 7 Fr 3 luces', fam: 'cvc', color: '#3d62c9', od: 2.33, L: 200, vena: 15,
-    luces: [{ n: 'Distal 16G', Q: 38, cm: 100, mu: 1, d: 1.05, L: 200 }, { n: 'Medial 18G', Q: 15, cm: 100, mu: 1, d: .8, L: 200 }, { n: 'Proximal 18G', Q: 17, cm: 100, mu: 1, d: .8, L: 200 }],
-    dato: '38, 15 y 17 ml/min', rango: 'Luz distal 2283, medial 913 y proximal 996 ml/h', cond: 'Gravedad, agua desionizada a 100 cm',
-    uso: 'Vasopresores, soluciones irritantes, varias infusiones a la vez y presión venosa central. No es un acceso de reanimación.', src: 'Instrucciones de uso Arrowg+ard Blue Plus 7 Fr de 20 cm' },
+  { id: 'cvc', n: 'Certofix Trio 7 Fr, 20 cm, 3 luces', corto: 'CVC 7 Fr 3 luces', fam: 'cvc', color: '#3d62c9', od: 2.33, L: 200, vena: 15,
+    luces: [{ n: 'Distal 16G', Q: 46, cm: 100, mu: 1, d: 1.05, L: 200 }, { n: 'Medial 18G', Q: 22, cm: 100, mu: 1, d: .8, L: 200 }, { n: 'Proximal 18G', Q: 22, cm: 100, mu: 1, d: .8, L: 200 }],
+    dato: '46, 22 y 22 ml/min', rango: 'Luz distal 46, medial 22 y proximal 22 ml/min', cond: 'Gravedad, prueba del fabricante con el catéter solo',
+    uso: 'Vasopresores, soluciones irritantes, varias infusiones a la vez y presión venosa central. No es un acceso de reanimación.', src: 'Catálogo B. Braun, Certofix Trio V 720' },
   { id: 'ric7', n: 'Introductor periférico RIC 7 Fr', corto: 'RIC 7 Fr', fam: 'intro', color: '#b2367a', od: 2.3, L: 51, vena: 6,
     luces: [{ n: 'Única', Q: 500, cm: 100, mu: 1, d: 2.1, L: 51 }], dato: '500 ml/min', rango: 'Cifra máxima del fabricante', cond: 'Dato del fabricante. La revisión no detalla la presión usada',
     uso: 'Se cambia por un yelco ya colocado (20G o mayor) usando guía. Necesita una vena de buen calibre.', src: 'Scorer y cols., BJA Open 2025' },
@@ -108,7 +108,7 @@ const SOL = [
 ];
 
 const CASOS = [
-  { q: 'Trauma abdominal, presión 70/40 y una buena vena en cada pliegue del codo. Vas a iniciar transfusión masiva. ¿Qué acceso colocas primero?', o: ['Dos yelcos 14G o 16G cortos', 'Un catéter central de 3 luces', 'Un yelco 20G en la mano'], r: 0, e: 'Un 14G de B. Braun da entre 310 y 345 ml/min según la línea. La luz más ancha del catéter central de 3 luces da unos 38.' },
+  { q: 'Trauma abdominal, presión 70/40 y una buena vena en cada pliegue del codo. Vas a iniciar transfusión masiva. ¿Qué acceso colocas primero?', o: ['Dos yelcos 14G o 16G cortos', 'Un catéter central de 3 luces', 'Un yelco 20G en la mano'], r: 0, e: 'Un 14G de B. Braun da entre 310 y 345 ml/min según la línea. La luz más ancha del catéter central de 3 luces da unos 46.' },
   { q: 'Ya tiene un yelco 18G funcionando, pero el sangrado supera lo que pasas. ¿Cómo ganas más flujo sin otra punción?', o: ['Subir la bolsa 20 cm', 'Cambiarlo por un introductor RIC con guía, si la vena lo permite', 'Agregar una extensión con llave de tres vías'], r: 1, e: 'El RIC aprovecha la misma vena. Subir la bolsa 20 cm aporta poco y la extensión resta flujo.' },
   { q: 'Choque séptico que necesita norepinefrina por varios días, además de antibióticos y nutrición parenteral. ¿Qué acceso le sirve mejor?', o: ['Catéter venoso central de varias luces', 'Introductor de 9 Fr', 'Yelco 24G'], r: 0, e: 'Aquí importan la vena central y las luces separadas, no el flujo máximo.' },
   { q: 'Un paciente en cuidado intensivo requiere terapia de reemplazo renal continua. ¿Qué catéter necesita?', o: ['Catéter central de 3 luces', 'Catéter de alto flujo de 12 Fr', 'Yelco 14G'], r: 1, e: 'La bomba debe extraer y devolver cientos de mililitros por minuto al tiempo, por dos luces amplias.' },

@@ -126,7 +126,7 @@ function pintarFlujo() {
   const d = byId(F.dev), c = condiciones(), q = caudales(d, c, F.abiertas), Q = suma(q);
   $('fVal').textContent = (d.est || !ref(c) ? '≈ ' : '') + redon(d, Q);
   $('fTiempo').textContent = Q > 0 ? tiempo(Q) : 'Sin flujo';
-  $('fTipo').textContent = !ref(c) ? 'Estimado por el modelo con tus condiciones' : d.est ? 'Estimado a 100 cm de altura' : d.fam === 'intro' ? 'Dato del fabricante' : d.G ? 'Dato de B. Braun, ' + LINEAS[F.linea].n : 'Dato publicado a 100 cm de altura';
+  $('fTipo').textContent = !ref(c) ? 'Estimado por el modelo con tus condiciones' : d.est ? 'Estimado a 100 cm de altura' : d.fam === 'intro' ? 'Dato del fabricante' : d.G ? 'Dato de B. Braun, ' + LINEAS[F.linea].n : 'Dato de B. Braun, Certofix Trio';
   $('fNom').textContent = d.n;
   $('fFicha').innerHTML = [['Flujo de referencia', d.dato], ['Detalle', d.rango], ['Medición', d.cond], ['Largo y grosor', `${d.L} mm × ${fmt(d.od, 1)} mm`], ['Úsalo para', d.uso], ['Fuente', d.src]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('fLuces').innerHTML = d.luces.length < 2 ? '' : d.luces.map((l, i) => `<button class="chip" data-l="${i}" aria-pressed="${F.abiertas[i]}" style="--c:${d.color}"><i></i>${l.n}: ${fmt(flujo(l, c.cm, c.mu, c.eq))}</button>`).join('');
