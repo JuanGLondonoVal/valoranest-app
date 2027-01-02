@@ -11,9 +11,20 @@ matemáticos simplificados: reproducen tendencias, no valores de un paciente con
 - `app.js`: registro de temas, navegación por `#tema-subtema` y utilidades (sliders, animación, escalas).
 - `motor.js`: motor cardiovascular (ventrículo de elastancia variable + Windkessel de 3 elementos).
 - `temas/cardiaca.js`: tema de fisiología cardiaca (ciclo, bucle PV, retorno venoso, O₂ miocárdico).
-- `temas/electro.js`, `temas/calcio.js`, `temas/derecho.js`, `temas/coronaria.js`,
-  `temas/autonomico.js`, `temas/valvulas.js`: subtemas añadidos con
-  `FE.subtema('cardiaca', {...}, posicion)`. El tercer argumento fija el orden en el índice.
+- Subtemas, cada uno en su archivo y registrado con `FE.subtema('cardiaca', {...}, posicion)`
+  (el tercer argumento fija el orden en el índice):
+
+  | Archivo | Subtema |
+  | --- | --- |
+  | `temas/valvulas.js` | Valvulopatías |
+  | `temas/autonomico.js` | Barorreflejo y control autonómico |
+  | `temas/coronaria.js` | Circulación coronaria |
+  | `temas/perico.js` | Pericardio y taponamiento |
+  | `temas/monitor.js` | Monitorización hemodinámica |
+  | `temas/shunts.js` | Cortocircuitos y congénitas |
+  | `temas/electro.js` | Potencial de acción |
+  | `temas/calcio.js` | Calcio y contracción |
+  | `temas/derecho.js` | VD e interacción cardiopulmonar |
 
 Cada subtema abre con un panel de fórmulas (`FE.panelFormulas`) cuyos valores se
 recalculan en vivo con las palancas y los escenarios de ese subtema.
