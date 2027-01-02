@@ -10,15 +10,28 @@ matemáticos simplificados: reproducen tendencias, no valores de un paciente con
 - `index.html`: armazón, estilos y carga de módulos.
 - `app.js`: registro de temas, navegación por `#tema-subtema` y utilidades (sliders, animación, escalas).
 - `motor.js`: motor cardiovascular (ventrículo de elastancia variable + Windkessel de 3 elementos).
-- `temas/cardiaca.js`: tema de fisiología cardiaca con sus subtemas.
+- `temas/cardiaca.js`: tema de fisiología cardiaca (ciclo, bucle PV, retorno venoso, O₂ miocárdico).
+- `temas/electro.js`, `temas/calcio.js`, `temas/derecho.js`: subtemas añadidos con `FE.subtema('cardiaca', {...})`.
+
+Cada subtema abre con un panel de fórmulas (`FE.panelFormulas`) cuyos valores se
+recalculan en vivo con las palancas y los escenarios de ese subtema.
 
 ## Cómo agregar un subtema
 
-En el archivo del tema, añade una entrada al arreglo `sub` del `FE.tema({...})`:
+Crea `temas/<subtema>.js` con su propio IIFE y regístralo al final:
 
 ```js
-{ id: 'coronaria', titulo: 'Circulación coronaria', intro: '…', render: el => { /* pinta en el */ } }
+FE.subtema('cardiaca', {
+  id: 'coronaria', titulo: 'Circulación coronaria', intro: '…',
+  render: el => {
+    el.append(FE.panelFormulas(['cadena', 'de', '*pasos*'], [{ n: 'Fórmula', f: 'A = B × C', v: m => '…' }]));
+    // figuras, controles y texto
+  }
+});
 ```
+
+Luego añade su `<script>` en `index.html`. Utilidades disponibles: `FE.h`, `FE.sv`,
+`FE.slider`, `FE.mets`, `FE.anim`, `FE.vive`, `FE.escala`, `FE.cadena`, `FE.panelFormulas`.
 
 ## Cómo agregar un tema nuevo
 
@@ -27,4 +40,6 @@ su `<script>` en `index.html` antes de `FE.iniciar()`.
 
 ## Temas
 
-- **Cardiaca**: ciclo cardiaco (Wiggers animado), bucle presión-volumen, retorno venoso (Guyton), balance de O₂ miocárdico.
+- **Cardiaca**: ciclo cardiaco (Wiggers animado), bucle presión-volumen, retorno venoso (Guyton),
+  balance de O₂ miocárdico, potencial de acción y conducción, acoplamiento excitación-contracción
+  (calcio), ventrículo derecho e interacción cardiopulmonar.

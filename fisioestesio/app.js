@@ -49,6 +49,61 @@ window.FE = window.FE || {};
     return el;
   };
 
+
+
+  // rejilla de métricas con valores en vivo
+  FE.mets = defs => {
+    const el = h('div', { class: 'mets' });
+    const celdas = defs.map(d => {
+      const b = h('b', {}, '', h('span', {}, ' ' + (d.u || '')));
+      el.append(h('div', {}, b, d.l));
+      return { b, d };
+    });
+    el.pinta = m => celdas.forEach(c => {
+      const x = c.d.f(m);
+      c.b.firstChild.nodeValue = typeof x === 'string' ? x : FE.num(x, c.d.dec || 0);
+    });
+    return el;
+  };
+
+  // añade un subtema a un tema ya registrado (permite un archivo por subtema)
+  FE.subtema = (tid, def, pos) => {
+    const t = temas.find(x => x.id === tid);
+    if (!t) return;
+    if (pos === undefined || pos >= t.sub.length) t.sub.push(def); else t.sub.splice(pos, 0, def);
+  };
+
+  // tarjetas de fórmulas con valores en vivo
+  FE.formulas = defs => {
+    const cards = defs.map(d => {
+      const val = h('div', { class: 'fv' }, '');
+      const el = h('div', { class: 'fcard' },
+        h('h4', {}, d.n),
+        h('div', { class: 'fx', html: FE.txt(d.f) }),
+        d.v ? val : null,
+        d.d ? h('div', { class: 'fs', html: d.d.map(x => '<b>' + esc(x[0]) + '</b> ' + FE.txt(x[1])).join(' · ') }) : null,
+        d.nota ? h('div', { class: 'fn', html: FE.txt(d.nota) }) : null);
+      return { el, val, d };
+    });
+    const el = h('div', { class: 'fgrid' }, cards.map(c => c.el));
+    el.pinta = m => cards.forEach(c => { if (c.d.v) c.val.textContent = c.d.v(m); });
+    return el;
+  };
+
+  // cadena de dependencias: A → B → C
+  FE.cadena = pasos => h('div', { class: 'cad' },
+    pasos.flatMap((p, i) => [i ? h('i', {}, '→') : null,
+    h('span', { class: p.startsWith('*') ? 'a' : '' }, p.replace(/^\*|\*$/g, ''))]));
+
+  // panel de fórmulas listo para insertar al inicio de un subtema
+  FE.panelFormulas = (cad, defs, pie) => {
+    const f = FE.formulas(defs);
+    const el = h('div', { class: 'pan' }, h('h3', {}, 'Fórmulas del tema'),
+      cad ? FE.cadena(cad) : null, f, pie ? h('p', { class: 'ref', html: FE.txt(pie) }) : null);
+    el.pinta = f.pinta;
+    return el;
+  };
+
   // bucle de animación con play/pausa
   FE.anim = paso => {
     const lento = matchMedia('(prefers-reduced-motion:reduce)').matches;

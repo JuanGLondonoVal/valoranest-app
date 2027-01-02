@@ -73,6 +73,18 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font:600 13px "IBM Plex Sans",sans-serif;color:var(--mut);text-transform:none}
 td b{font-family:"IBM Plex Mono",monospace}
+.fgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:12px}
+.fcard{background:var(--pan2);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.fcard h4{font-size:15.5px;color:var(--ink);margin-bottom:8px}
+.fx{font:600 17px/1.5 "IBM Plex Mono",monospace;color:var(--warn);overflow-x:auto;padding-bottom:2px}
+.fv{font:500 14.5px/1.5 "IBM Plex Mono",monospace;color:var(--vol);margin-top:7px}
+.fs{margin-top:8px;font-size:13.5px;color:var(--mut);line-height:1.5}
+.fs b{color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:600}
+.fn{margin-top:8px;font-size:14px;color:var(--mut)}
+.cad{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.cad span{flex:none;background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font:600 14.5px "IBM Plex Mono",monospace}
+.cad span.a{border-color:var(--art);color:var(--art)}
+.cad i{flex:none;color:var(--mut);font-style:normal}
 .scroll{overflow-x:auto}
 .ref{color:var(--mut);font-size:13.5px}
 footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);font-size:14px}
@@ -97,6 +109,9 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
 <script src="motor.js"></script>
 <script src="app.js"></script>
 <script src="temas/cardiaca.js"></script>
+<script src="temas/electro.js"></script>
+<script src="temas/calcio.js"></script>
+<script src="temas/derecho.js"></script>
 <script>FE.iniciar();</script>
 </body>
 </html>

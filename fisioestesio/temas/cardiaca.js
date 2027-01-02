@@ -221,19 +221,8 @@
   }
 
   /* ---------- panel de métricas ---------- */
-  function mets(defs) {
-    const el = h('div', { class: 'mets' });
-    const celdas = defs.map(d => {
-      const b = h('b', {}, '', h('span', {}, ' ' + (d.u || '')));
-      el.append(h('div', { title: d.t || '' }, b, d.l));
-      return { b, d };
-    });
-    el.pinta = m => celdas.forEach(c => {
-      const x = c.d.f(m);
-      c.b.firstChild.nodeValue = typeof x === 'string' ? x : num(x, c.d.dec || 0);
-    });
-    return el;
-  }
+  const mets = FE.mets;
+
   const esct = [
     { l: 'VS', u: 'mL', f: m => m.sv }, { l: 'GC', u: 'L/min', f: m => m.co, dec: 1 },
     { l: 'FEVI', u: '%', f: m => m.ef }, { l: 'PA sist/diast', u: 'mmHg', f: m => num(m.sbp, 0) + '/' + num(m.dbp, 0) },
@@ -260,7 +249,7 @@
     const tarjetas = FASES.map((f, i) => h('div', { class: 'pan', style: 'margin:0' },
       h('h3', {}, f[0]), FE.p(f[3])));
 
-    const recalcular = () => { s = M.simular(par); ev = eventos(s); w.pinta(s, ev); met.pinta(s.m); };
+    const recalcular = () => { s = M.simular(par); ev = eventos(s); w.pinta(s, ev); met.pinta(s.m); fp.pinta(s); };
     const idx = tt => Math.min(s.reg.t.length - 1, Math.floor((tt % s.T) / 0.002));
     function cuadro() {
       const i = idx(t), r = s.reg;
@@ -286,6 +275,31 @@
       class: 'btn', 'aria-label': 'Velocidad', onchange: () => vel = +velS.value
     }, [['1', 'Tiempo real'], ['0.35', 'Lento 0,35×'], ['0.12', 'Muy lento 0,12×']].map(o => h('option', { value: o[0] }, o[1])));
 
+    const fp = FE.panelFormulas(
+      ['FC', 'T = 60/FC', '*Tsístole*', 'Tdiástole', 'llenado → VTD', '*VS*', 'GC'],
+      [
+        { n: 'Duración del ciclo', f: 'T = 60 / FC', d: [['T', 'duración del latido, s'], ['FC', 'latidos por minuto']],
+          v: s => '60 / ' + num(s.p.hr, 0) + ' = ' + num(s.T * 1000, 0) + ' ms por latido' },
+        { n: 'Reparto sístole-diástole', f: 'Tsís ≈ 0,16 + 0,2 × T   ·   Tdia = T − Tsís',
+          d: [['Tsís', 'sístole eléctrica-mecánica, s'], ['Tdia', 'diástole, s']],
+          v: s => 'sístole ' + num(s.Ts * 1000, 0) + ' ms · diástole ' + num((s.T - s.Ts) * 1000, 0) + ' ms',
+          nota: 'Aproximación de Weissler: la sístole se acorta poco al subir la FC, así que lo que se pierde es diástole.' },
+        { n: 'Tiempo diastólico por minuto', f: 'TD = Tdia × FC', d: [['TD', 's de diástole por minuto']],
+          v: s => num(s.T - s.Ts, 3) + ' s × ' + num(s.p.hr, 0) + ' = ' + num(s.m.tdias, 1) + ' s/min',
+          nota: 'Es el tiempo real de perfusión coronaria izquierda y de llenado ventricular.' },
+        { n: 'Volumen sistólico', f: 'VS = VTD − VTS', d: [['VTD', 'volumen telediastólico'], ['VTS', 'telesistólico']],
+          v: s => num(s.m.edv, 0) + ' − ' + num(s.m.esv, 0) + ' = ' + num(s.m.sv, 0) + ' mL' },
+        { n: 'Fracción de eyección', f: 'FE = VS / VTD × 100', d: [['FE', '%; normal 55-70 %']],
+          v: s => num(s.m.sv, 0) + ' / ' + num(s.m.edv, 0) + ' = ' + num(s.m.ef, 0) + ' %',
+          nota: 'Es una razón, no una medida de contractilidad: depende de la carga.' },
+        { n: 'Gasto e índice cardiaco', f: 'GC = VS × FC   ·   IC = GC / SC',
+          d: [['GC', 'L/min'], ['SC', 'superficie corporal, m²']],
+          v: s => num(s.m.sv, 0) + ' mL × ' + num(s.p.hr, 0) + ' = ' + num(s.m.co, 1) + ' L/min · IC ' + num(s.m.ic, 1) + ' L/min/m² (SC 1,8)' },
+        { n: 'Velocidad de contracción', f: 'dP/dt máx = pendiente máxima en la fase isovolumétrica',
+          d: [['dP/dt', 'mmHg/s; normal 1200-2000']], v: s => num(s.m.dpdt, 0) + ' mmHg/s' }
+      ],
+      'Los valores se recalculan con la frecuencia que elijas arriba.');
+    v.append(fp);
     v.append(h('div', { class: 'pan' },
       h('div', { class: 'row' }, play, velS,
         h('div', { style: 'flex:1;min-width:220px' }, slider({
@@ -355,7 +369,7 @@
     }));
 
     function recalc() {
-      s = M.simular(par); g.pinta(s, ref); met.pinta(s.m); aco.pinta(s.m);
+      s = M.simular(par); g.pinta(s, ref); met.pinta(s.m); aco.pinta(s.m); fp.pinta(s);
       cor.pinta({ plv: s.reg.plv[0], pao: s.reg.pao[0], pla: s.reg.pla[0], v: s.reg.v[0], qa: 0, qm: 0 });
     }
     const esel = escenarios(e => {
@@ -371,6 +385,40 @@
     }));
     const play = h('button', { class: 'btn p', type: 'button', onclick: () => { a.alt(); play.textContent = a.on ? '⏸ Pausar' : '▶ Animar'; } }, a.lento ? '▶ Animar' : '⏸ Pausar');
 
+    const fp = FE.panelFormulas(
+      ['precarga → VTD', 'Ees y Ea', '*VS = VTD − VTS*', 'GC = VS × FC', 'PAM = GC × RVS'],
+      [
+        { n: 'Contractilidad (ESPVR)', f: 'Ees = PTS / (VTS − V₀)',
+          d: [['Ees', 'elastancia telesistólica, mmHg/mL; normal 2-3'], ['V₀', 'volumen a presión cero']],
+          v: s => num(s.m.esp, 0) + ' / (' + num(s.m.esv, 0) + ' − ' + num(s.p.v0, 0) + ') = ' + num(s.m.ees, 2) + ' mmHg/mL',
+          nota: 'Índice de contractilidad independiente de la carga, a diferencia de la FE o el dP/dt.' },
+        { n: 'Poscarga efectiva', f: 'Ea = PTS / VS',
+          d: [['Ea', 'elastancia arterial, mmHg/mL'], ['PTS', 'presión telesistólica']],
+          v: s => num(s.m.esp, 0) + ' / ' + num(s.m.sv, 0) + ' = ' + num(s.m.ea, 2) + ' mmHg/mL',
+          nota: 'Resume RVS, compliance arterial y frecuencia en un solo número comparable con Ees.' },
+        { n: 'Acoplamiento ventrículo-arterial', f: 'VAC = Ea / Ees',
+          d: [['VAC', 'óptimo 0,6-1,2']],
+          v: s => num(s.m.ea, 2) + ' / ' + num(s.m.ees, 2) + ' = ' + num(s.m.vac, 2),
+          nota: 'Por encima de 1,5 el ventrículo trabaja mucho y entrega poco: transferencia de energía ineficiente.' },
+        { n: 'Trabajo y energía', f: 'TS = ∮ P dV   ·   APV = TS + EP',
+          d: [['TS', 'trabajo sistólico (área del bucle)'], ['EP', 'energía potencial residual'], ['APV', 'área presión-volumen']],
+          v: s => 'TS ' + num(s.m.sw, 0) + ' + EP ' + num(s.m.pe, 0) + ' = APV ' + num(s.m.pva, 0) + ' mmHg·mL' },
+        { n: 'Consumo de O₂ del miocardio', f: 'MVO₂ ∝ APV × FC',
+          d: [['MVO₂', 'proporcional al área presión-volumen por minuto']],
+          v: s => num(s.m.pva, 0) + ' × ' + num(s.p.hr, 0) + ' = ' + num(s.m.pvaMin, 0) + ' mmHg·L/min · doble producto ' + num(s.m.rpp, 1) + ' ×1000',
+          nota: 'Subir presión cuesta más O₂ que subir volumen; la frecuencia multiplica todo.' },
+        { n: 'Tensión parietal (Laplace)', f: 'σ = P × r / (2 × h)',
+          d: [['σ', 'tensión parietal'], ['r', 'radio de la cavidad'], ['h', 'grosor de la pared']],
+          nota: 'Por eso la dilatación ventricular encarece cada latido y la hipertrofia, al subir h, lo abarata a costa de rigidez.' },
+        { n: 'Resistencia vascular sistémica', f: 'RVS = 80 × (PAM − PVC) / GC',
+          d: [['RVS', 'dyn·s·cm⁻⁵; normal 800-1200']],
+          v: s => '80 × (' + num(s.m.map, 0) + ' − 3) / ' + num(s.m.co, 1) + ' ≈ ' + num(80 * (s.m.map - 3) / s.m.co, 0) + ' dyn·s·cm⁻⁵' },
+        { n: 'Presión de perfusión coronaria', f: 'PPC = PAD − PTDVI',
+          d: [['PAD', 'presión arterial diastólica'], ['PTDVI', 'presión telediastólica del VI']],
+          v: s => num(s.m.dbp, 0) + ' − ' + num(s.m.edp, 0) + ' = ' + num(s.m.ppc, 0) + ' mmHg' }
+      ],
+      'Cada fórmula se recalcula con el escenario y las palancas que elijas.');
+    v.append(fp);
     v.append(h('div', { class: 'pan' }, h('h3', {}, 'Escenarios clínicos y fármacos'), esel, nota));
     v.append(h('div', { class: 'grid c2r' },
       h('div', { class: 'pan' }, h('h3', {}, 'Palancas'), h('div', { class: 'ctr' }, ctr),
@@ -497,7 +545,8 @@
       tVR.textContent = 'Retorno venoso';
       tCO.setAttribute('x', x(21)); tCO.setAttribute('y', y(fCO(21, par)) + 20); tCO.setAttribute('text-anchor', 'end');
       tCO.textContent = 'Función cardiaca';
-      met.pinta({ co: e.co, pra: e.pra, pms: par.pms, grad: par.pms - e.pra });
+      const mm = { co: e.co, pra: e.pra, pms: par.pms, grad: par.pms - e.pra };
+      met.pinta(mm); fp.pinta(mm);
     }
 
     const ESCG = [
@@ -524,6 +573,32 @@
     });
     nota.innerHTML = txt('*Basal.* ' + ESCG[0][2]);
 
+    const fp = FE.panelFormulas(
+      ['volumen estresado', '*Pms*', 'gradiente Pms − PVC', 'retorno venoso', 'GC en equilibrio'],
+      [
+        { n: 'Retorno venoso', f: 'RV = (Pms − PVC) / RRV',
+          d: [['Pms', 'presión media de llenado sistémico, 8-18 mmHg'], ['RRV', 'resistencia al retorno venoso']],
+          v: m => '(' + num(m.pms, 1) + ' − ' + num(m.pra, 1) + ') / RRV = ' + num(m.co, 2) + ' L/min',
+          nota: 'El motor del flujo es un gradiente de apenas 8-12 mmHg: cualquier subida de la PVC lo recorta mucho.' },
+        { n: 'Presión media de llenado', f: 'Pms = Volumen estresado / Compliance sistémica',
+          d: [['V estresado', '~30 % del volumen total'], ['C sistémica', '~100 mL/mmHg']],
+          v: m => 'Pms actual ' + num(m.pms, 1) + ' mmHg ≈ ' + num(m.pms * 100, 0) + ' mL de volumen estresado',
+          nota: 'La venoconstricción convierte volumen no estresado en estresado: sube la Pms sin dar un solo mL.' },
+        { n: 'Gasto cardiaco en equilibrio', f: 'GC = RV   (se cruzan las dos curvas)',
+          d: [['PVC', 'no es la causa del flujo: es donde se cruzan las curvas']],
+          v: m => 'GC ' + num(m.co, 2) + ' L/min con PVC ' + num(m.pra, 1) + ' mmHg' },
+        { n: 'Gradiente de retorno venoso', f: 'GRV = Pms − PVC',
+          v: m => num(m.pms, 1) + ' − ' + num(m.pra, 1) + ' = ' + num(m.grad, 1) + ' mmHg',
+          nota: 'Si sube la PVC sin subir la Pms (PEEP, falla derecha, taponamiento), el flujo cae aunque el volumen sea normal.' },
+        { n: 'Presión transmural', f: 'Ptm = P medida − P intratorácica',
+          d: [['Ptm', 'la presión que realmente distiende la cámara']],
+          nota: 'Con PEEP o neumoperitoneo, la PVC medida sobreestima la precarga real en la magnitud de la presión pleural transmitida.' },
+        { n: 'Respuesta a volumen', f: 'VPP = (PPmáx − PPmín) / PPmedia × 100',
+          d: [['VPP', 'variación de presión de pulso; > 12-13 % sugiere respuesta']],
+          nota: 'Válida con ventilación controlada, volumen corriente ≥ 8 mL/kg, ritmo regular y tórax cerrado.' }
+      ],
+      'Los números siguen el escenario y las palancas de abajo.');
+    v.append(fp);
     v.append(h('div', { class: 'pan' }, h('h3', {}, 'Escenarios'), esel, nota));
     v.append(h('div', { class: 'grid c2' },
       h('div', { class: 'pan' }, g,
@@ -607,7 +682,8 @@
       };
     }
     function pinta() {
-      const m = calc(par);
+      const m = Object.assign(calc(par), par);
+      fp.pinta(m);
       bOf.set(m.oferta * 60, num(m.oferta * 100, 0) + ' % del basal');
       bDe.set(m.demanda * 60, num(m.demanda * 100, 0) + ' % del basal');
       bSe.set(m.sevr * 70, num(m.sevr, 2) + (m.sevr < 0.7 ? ' — bajo' : ''));
@@ -665,6 +741,36 @@
       esel.append(b); return b;
     });
 
+    const fp = FE.panelFormulas(
+      ['PAD − PTDVI', 'tiempo diastólico', '*flujo coronario*', '× CaO₂', 'oferta vs demanda'],
+      [
+        { n: 'Presión de perfusión coronaria', f: 'PPC = PAD − PTDVI',
+          d: [['PAD', 'presión arterial diastólica'], ['PTDVI', 'presión telediastólica del VI']],
+          v: m => num(m.pad, 0) + ' − ' + num(m.ptd, 0) + ' = ' + num(m.cpp, 0) + ' mmHg',
+          nota: 'El VI se perfunde en diástole: la sistólica no cuenta para el subendocardio.' },
+        { n: 'Contenido arterial de O₂', f: 'CaO₂ = 1,34 × Hb × SaO₂ + 0,003 × PaO₂',
+          d: [['CaO₂', 'mL O₂/dL; normal 18-20']],
+          v: m => '1,34 × ' + num(m.hb, 1) + ' × ' + num(m.sao2, 0) + ' % = ' + num(m.cao2, 1) + ' mL/dL',
+          nota: 'La Hb manda: duplicar la PaO₂ casi no añade contenido, bajar la Hb a la mitad sí lo parte en dos.' },
+        { n: 'Oferta de O₂ al miocardio', f: 'DO₂ = Flujo coronario × CaO₂   ·   Flujo ∝ PPC × tiempo diastólico',
+          v: m => 'oferta ' + num(m.oferta * 100, 0) + ' % del basal',
+          nota: 'El miocardio extrae ya 70-80 % del O₂ en reposo: solo puede aumentar el flujo, no la extracción.' },
+        { n: 'Demanda: doble producto', f: 'DP = PAS × FC',
+          d: [['DP', 'índice de consumo; alerta > 12.000']],
+          v: m => num(m.pas, 0) + ' × ' + num(m.hr, 0) + ' = ' + num(m.rpp * 1000, 0),
+          nota: 'Los determinantes reales son FC, tensión parietal y contractilidad; el doble producto los resume a pie de cama.' },
+        { n: 'Reserva subendocárdica (Buckberg)', f: 'DPTI/SPTI = [(PADm − PTDVI) × Tdia] / (PASm × Tsís)',
+          d: [['DPTI', 'integral presión-tiempo diastólica (oferta)'], ['SPTI', 'sistólica (demanda)']],
+          v: m => num(m.sevr, 2) + (m.sevr < 0.7 ? ' — por debajo de 0,7' : ' — sobre el umbral de 0,7') },
+        { n: 'Tensión parietal (Laplace)', f: 'σ = P × r / (2 × h)',
+          d: [['σ', 'principal determinante de la demanda']],
+          nota: 'Hipertrofia (h alta) y dilatación (r alto) cambian el costo de cada latido en sentidos opuestos.' },
+        { n: 'Tiempo diastólico', f: 'TD = (T − Tsís) × FC',
+          v: m => num(m.dti, 1) + ' s/min (basal 37)',
+          nota: 'Cae de forma no lineal con la taquicardia: es el otro filo de la frecuencia alta.' }
+      ],
+      'Los valores se actualizan con las variables y los escenarios de abajo.');
+    v.append(fp);
     v.append(h('div', { class: 'pan' }, h('h3', {}, 'Escenarios'), esel));
     v.append(h('div', { class: 'grid c2r' },
       h('div', { class: 'pan' }, h('h3', {}, 'Variables'), h('div', { class: 'ctr' }, ctr),
