@@ -26,6 +26,13 @@ matemáticos simplificados: reproducen tendencias, no valores de un paciente con
   | `temas/calcio.js` | Calcio y contracción |
   | `temas/derecho.js` | VD e interacción cardiopulmonar |
 
+- Tema respiratorio (`FE.tema` en `temas/respi.js`, subtemas con `FE.subtema('respiratoria', ...)`):
+
+  | Archivo | Subtema |
+  | --- | --- |
+  | `temas/respi.js` | Mecánica ventilatoria |
+  | `temas/oxigeno.js` | Oxigenación y V/Q |
+
 Cada subtema abre con un panel de fórmulas (`FE.panelFormulas`) cuyos valores se
 recalculan en vivo con las palancas y los escenarios de ese subtema.
 
