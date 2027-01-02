@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>FisioEstesio</title>
+<meta name="claude:search" content="FisioEstesio, app interactiva de fisiología aplicada a la anestesiología. Simuladores animados de fisiología cardiaca: ciclo cardiaco con diagrama de Wiggers y corazón esquemático en movimiento, bucle presión-volumen del ventrículo izquierdo con control de precarga, poscarga y contractilidad, curvas de retorno venoso de Guyton y balance de oxígeno miocárdico. Incluye escenarios clínicos y fármacos anestésicos. Aspecto de monitor de quirófano sobre fondo oscuro.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{--bg:#0a1114;--pan:#101c21;--pan2:#15262c;--ink:#eaf4f3;--mut:#8ea6ab;--line:#24383f;--art:#ff5a4d;--ven:#57a9e0;--vol:#2fd3b5;--ecg:#b7e04a;--warn:#ffb43d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:86px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
+h1,h2,h3,h4{font-family:Archivo,"IBM Plex Sans",system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+a{color:var(--ven)}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(4vw,16px)}
+header{background:linear-gradient(180deg,#0e2027,#0a1114);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;padding-block:16px 12px}
+header h1{font-size:clamp(26px,5vw,38px);letter-spacing:-.5px}
+header h1 b{color:var(--art);font-weight:700}
+header p{margin:0;color:var(--mut);font-size:14.5px}
+nav{position:sticky;top:0;z-index:5;background:#0a1114ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;font:600 15.5px Archivo,sans-serif;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);min-height:46px;padding:0 12px;cursor:pointer}
+nav button[aria-current=true]{color:var(--ink);border-bottom-color:var(--art)}
+.subs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.subs button{font:500 15px "IBM Plex Sans",sans-serif;background:var(--pan);border:1px solid var(--line);border-radius:999px;color:var(--mut);min-height:40px;padding:0 15px;cursor:pointer}
+.subs button[aria-pressed=true]{background:var(--ink);color:#0a1114;border-color:var(--ink);font-weight:600}
+main{padding-bottom:64px}
+.hd{margin:26px 0 0}
+.hd h2{font-size:clamp(25px,4.2vw,34px)}
+.hd p{margin:8px 0 0;color:var(--mut);max-width:66ch}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:18px}
+.pan>h3{font-size:19px;margin-bottom:10px}
+.grid{display:grid;gap:16px;margin-top:18px;align-items:start}
+@media(min-width:880px){.grid.c2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.grid.c2r{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}
+svg.fig{display:block;width:100%;height:auto;overflow:visible}
+text{font-family:"IBM Plex Mono","IBM Plex Sans",monospace}
+.ctr{display:grid;gap:14px}
+.ctr label{display:block;font-size:14.5px;color:var(--mut)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.top b{font:600 17px "IBM Plex Mono",monospace;color:var(--ink)}
+.top b i{font-style:normal;font-size:13px;color:var(--mut);font-weight:500}
+.top label{color:var(--mut);font-size:14.5px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:var(--pan2)}
+input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:var(--pan2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8.5px;border-radius:50%;background:var(--ink);border:3px solid var(--art)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:3px solid var(--art);border-radius:50%;background:var(--ink)}
+input[type=range]:focus-visible{outline:3px solid var(--ven);outline-offset:3px}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--ven);outline-offset:2px}
+.esc{display:flex;flex-wrap:wrap;gap:8px}
+.esc button{font:500 14.5px "IBM Plex Sans",sans-serif;background:var(--pan2);border:1px solid var(--line);border-radius:8px;color:var(--ink);min-height:40px;padding:0 12px;cursor:pointer;text-align:left}
+.esc button[aria-pressed=true]{background:var(--art);border-color:var(--art);color:#120404;font-weight:600}
+.btn{font:600 15.5px "IBM Plex Sans",sans-serif;background:var(--pan2);border:1px solid var(--line);border-radius:8px;color:var(--ink);min-height:44px;padding:0 16px;cursor:pointer}
+.btn.p{background:var(--ink);color:#0a1114;border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px 14px}
+.mets div{font-size:13px;color:var(--mut)}
+.mets b{display:block;font:600 24px/1.1 "IBM Plex Mono",monospace;color:var(--ink);letter-spacing:-.5px}
+.mets b span{font-size:13px;color:var(--mut);font-weight:500;letter-spacing:0}
+.mets .up b{color:var(--art)}.mets .dn b{color:var(--ven)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mut);margin-top:10px}
+.key i{display:inline-block;width:13px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;font-style:normal}
+.fase{font:600 15px "IBM Plex Mono",monospace;color:var(--warn)}
+.note{background:var(--pan2);border-left:3px solid var(--ven);border-radius:0 8px 8px 0;padding:12px 14px;margin-top:14px;font-size:15.3px}
+.note b{color:var(--ink)}
+.cl{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.cl h4{font-size:16px;color:var(--warn);margin-bottom:6px}
+p{margin:10px 0 0}
+ul{margin:8px 0 0;padding-left:20px}li{margin-top:5px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 13px "IBM Plex Sans",sans-serif;color:var(--mut);text-transform:none}
+td b{font-family:"IBM Plex Mono",monospace}
+.scroll{overflow-x:auto}
+.ref{color:var(--mut);font-size:13.5px}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:600px){.mets b{font-size:21px}table{font-size:13.5px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});</script>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Fisio<b>Estesio</b></h1>
+<p>Fisiología aplicada a la anestesiología · LOMO soluciones en Anestesia</p>
+</div></header>
+<nav><div class="wrap" id="nav"></div></nav>
+<main class="wrap" id="vista"></main>
+<footer><div class="wrap">
+<p><b>FisioEstesio</b> — diseñado por LOMO soluciones en Anestesia. Material educativo para anestesiólogos y residentes.</p>
+<p>Los simuladores son modelos matemáticos simplificados con fines docentes: reproducen tendencias, no valores de un paciente concreto. No reemplazan el juicio clínico ni la monitorización.</p>
+</div></footer>
+<script src="motor.js"></script>
+<script src="app.js"></script>
+<script src="temas/cardiaca.js"></script>
+<script>FE.iniciar();</script>
+</body>
+</html>

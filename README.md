@@ -8,6 +8,10 @@ Herramienta de apoyo para personal de salud. No reemplaza el juicio clínico. La
 
 Los casos se guardan solo en el navegador de cada persona. No subas a este repositorio archivos Excel, PDF ni datos de pacientes.
 
+## Otras apps
+
+- `fisioestesio/`: FisioEstesio, app de fisiología aplicada a la anestesiología (ver su README).
+
 ## Archivos
 
 - `calc.js`: escalas y manejo de medicación crónica
